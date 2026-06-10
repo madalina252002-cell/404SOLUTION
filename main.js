@@ -3064,7 +3064,7 @@ function glowLine(x1, y1, x2, y2, phase, time){
     2 + pulse * 4;
 
   ctx.shadowBlur =
-    30 + pulse * 30;
+    20 + pulse * 20;
 
   ctx.shadowColor =
     "#ff009d";
