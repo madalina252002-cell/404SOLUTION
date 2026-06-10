@@ -1,0 +1,111 @@
+@font-face {
+  font-family: 'SpaceGrotesk';
+  src: url("./fonts/SpaceGrotesk-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+}
+
+
+canvas{
+  display:block;
+  width:100vw;
+  height:100vh;
+}
+
+html,
+body{
+  margin:0;
+  width:100%;
+  height:100%;
+  background:black;
+  overflow:hidden;
+}
+
+#boot-screen{
+  position:fixed;
+  inset:0;
+  background:#050000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+.glitch{
+  position:relative;
+
+  font-family:'SpaceGrotesk', sans-serif;
+
+  font-size: 2.5rem;
+  font-weight:300;
+
+  color:#ff3300;
+
+  letter-spacing:4px;
+
+  animation:flicker .20s infinite;
+
+  text-shadow:
+    0 0 10px #ff2200,
+    0 0 30px #ff2200,
+    0 0 60px #ff0000;
+
+  user-select:none;
+  pointer-events:none;
+}
+
+.glitch::before,
+.glitch::after{
+  content:attr(data-text);
+  position:absolute;
+  left:0;
+  top:0;
+}
+
+.glitch::before{
+  color:#ff0000;
+  transform:translate(-5px,0);
+  opacity:.7;
+}
+
+.glitch::after{
+  color:#ff5500;
+  transform:translate(5px,0);
+  opacity:.7;
+}
+
+.hideBoot{
+  animation:fadeOut 1s forwards;
+}
+
+#boot-screen::after{
+  content:"";
+  position:absolute;
+  inset:0;
+
+  background:
+    repeating-linear-gradient(
+      transparent 0px,
+      transparent 2px,
+      rgba(255,0,0,.08) 3px,
+      transparent 4px
+    );
+
+  pointer-events:none;
+}
+
+@keyframes fadeOut{
+  to{
+    opacity:0;
+    visibility:hidden;
+  }
+}
+
+@keyframes flicker{
+  0%{opacity:1;}
+  15%{opacity:.4;}
+  30%{opacity:1;}
+  45%{opacity:.2;}
+  60%{opacity:1;}
+  100%{opacity:.8;}
+}
