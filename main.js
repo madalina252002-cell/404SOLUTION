@@ -72,7 +72,6 @@ function updateTypingWithSound(panel) {
   }
 }
 
-
 const positions = [
   [0, 0],
   [250, 0],
@@ -126,7 +125,7 @@ digital y la inyecta en la fibra óptica.`,
 
   typed: "",
   progress: 0,
-  speed: 0.8
+  speed: 3
 };
 
 
@@ -197,7 +196,7 @@ un archivo reconocible, si no fragmentada
 en paquetes IP que se mueven a través de 
 equiposde altísima capacidad.`,
 
-  typed: "", progress: 0, speed: 0.80
+  typed: "", progress: 0, speed: 2
 };
 
 let hoverPentagon = false;
@@ -226,7 +225,7 @@ su chip WiFi y envía paquetes digitales en ondas
 de radio de baja potencia.
 El router/antena recibe la señal.`,
 
-  typed: "", progress: 0, speed: 0.80
+  typed: "", progress: 0, speed: 3
 };
 const lightPulsePanel = {
   visible: false,
@@ -245,7 +244,7 @@ a través del núcleo de vidrio.`,
 
   typed: "",
   progress: 0,
-  speed: 0.8
+  speed: 3
 };
 
 // ====================================
@@ -451,7 +450,7 @@ celdas de memoria en un SSD.
 En milisegundos, la imagen deja de ser tránsito y pasa
 a ser almacenamiento persistente.`,
 
-  typed: "", progress: 0, speed: 0.80
+  typed: "", progress: 0, speed: 3
 };
 
 const centralRadialPanel = {
@@ -484,7 +483,7 @@ localizarlo rápidamente cuando quieras visualizarlo.`,
   progressTop: 0,
   progressBottom: 0,
 
-  speed: 0.80
+  speed: 3
 };
 
 ///PANEL DE MATERIALES///
