@@ -34,24 +34,43 @@ let mouse = {x: 0, y: 0};
 let hoverWave = false;
 let audioCtx;
 let lastScene = null;
+let hoverIndexacionStart = null;
+let wasHoverIndexacion = false;
 
-const harpNotes = [
-  220,
-  261.63,
-  329.63,
-  392,
-  523.25,
-  659.25,
-  783.99,
-  1046.5
-];
 
 let lastNodeTrigger = -1;
 /////////ENTRADA CON TÍTUTLO////////
 const title = document.querySelector(".glitch");
 const splash = document.getElementById("boot-screen");
 
+function updateTypingWithSound(panel) {
 
+  if (panel.progress >= panel.text.length) return;
+
+  const oldChar =
+    Math.floor(panel.progress);
+
+  panel.progress += panel.speed;
+
+  const newChar =
+    Math.floor(panel.progress);
+
+  panel.typed =
+    panel.text.substring(0, newChar);
+
+  if (newChar > oldChar) {
+
+    const now = performance.now();
+
+    if (
+      !window.lastTypeSound ||
+      now - window.lastTypeSound > 30
+    ) {
+      playTypeClick();
+      window.lastTypeSound = now;
+    }
+  }
+}
 
 
 const positions = [
@@ -114,50 +133,53 @@ digital y la inyecta en la fibra óptica.`,
 ////TEXTO QUE APARECE EN CADA PÁGINA////
 const sceneDescriptions = {
   zigomorfa:
-`ZIGOMORFA
+`La flor organiza sus
+pétalos alrededor de un
+único plano de simetría.
 
-Conexión física entre el dispositivo
-y la infraestructura de red.`,
+Aquí es el momento en el
+que a tu archivo le toca
+decidir por qué lado va.
+El de la antena o el del
+router.`,
 
   radial:
-`CENTRO DE DATOS
+`Nos encontramos en el
+momento final del
+recorrido del archivo.
 
-Nos encontramos en el 
-momento "final" del 
-recorrido del archivo. 
-Una vez que ha necesi-
-tado escoger con que 
-tipo de red conectarse, 
-a través de laSimetría 
-Zigomorfa. Ahora entra 
-en la fase de distribu-
-ción y tránsito de datos 
-a través de la red.`,
+La flor simboliza una
+arquitectura distri-
+buida donde cada 
+pétalo actúa como un 
+nodo conectado al 
+núcleo central de 
+procesamiento.`,
 
   filotaxis:
-`FILOTAXIS
+`Como en la estructura 
+de una flor, cada 
+elemento ocupa una 
+posición precisa 
+dentro del conjunto. 
 
-Aqui es el mometo en el
-que a tu archivo le toca
-decidir por que lado va.
-El de la antena o el del
-router. Basicamente por
-aquí pasan si o si, todos 
-los procesos digitales que
-se te ocurran`,
+Siguiendo patrones de 
+organización natural, 
+la información encuentra 
+el lugar que le 
+corresponde.`,
 
   fractal:
-`FRACTAL
+`En esta estrcutura 
+observas cómo las 
+hojas repiten su
+forma una y otra vez.
 
-En este momento del viaje
-cuando te das cuenta que 
-tu foto "borrada" no desapa-
-rece del todo. Se replica e
-indexa a tan enorme cantidad 
-de veces, que nada te asegura 
-que puedas librarte de ella.
-Ya que suele incluso mandarse.
-`
+Es el momento del 
+viaje donde te das 
+cuenta que tu foto 
+"borrada" no desapa-
+rece del todo.`
 };
 
 
@@ -183,6 +205,9 @@ let hoverPentagonSmall = false;
 let hoverCentralRadial = false;
 let hoverZigSmallLeft = false;
 let hoverZigSmallRight = false;
+let hoverBottomBigLeft = false;
+let hoverBottomBigRight = false;
+let zigBottomBigY = 0;
 let pentagonVertices = [];
 
 const zigConnectionPanel = {
@@ -203,6 +228,212 @@ El router/antena recibe la señal.`,
 
   typed: "", progress: 0, speed: 0.80
 };
+const lightPulsePanel = {
+  visible: false,
+  width: 420,
+  height: 180,
+
+  text:
+`La información ya no viaja como electricidad.
+
+Dentro de la fibra óptica, los datos son
+convertidos en pulsos de luz generados
+por pequeños láseres semiconductores.
+
+Cada destello transporta paquetes digitales
+a través del núcleo de vidrio.`,
+
+  typed: "",
+  progress: 0,
+  speed: 0.8
+};
+
+// ====================================
+// DATOS DE LOS ROMBOS DE FILOTAXIS
+// ====================================
+
+const phyllotaxisNodes = [
+  {
+    title: "CELDAS",
+    text: 
+  `Cada celda representa 
+  bits (0 y 1) según la 
+  cantidad de carga que retiene.`
+  },
+  {
+    title: "CELDAS",
+    text: 
+  `Las cargas eléctricas
+  que vemos en los bordes
+  son los datos del archivo.`
+  },
+  {
+    title: "CELDAS",
+    text: 
+  `Las cargas(los datos) se 
+  almacenan mediante estas celdas 
+  de memoria flash.`
+  }
+];
+///INFO DEL CUADRADO-FILOTAXIS///
+const squareFrameInfo = {
+  title: "controlador del SSD",
+  text:
+`Es el que decide:
+- en qué celdas escribir
+- cómo distribuir la escritura 
+para evitar desgaste (wear leveling)
+- cómo gestionar errores`
+};
+
+function drawLightPulseInterface() {
+
+  if (!hoverBottomBigLeft && !hoverBottomBigRight) {
+
+    lightPulsePanel.progress = 0;
+    lightPulsePanel.typed = "";
+    return;
+  }
+
+  const leftActive = hoverBottomBigLeft;
+
+  const leftCircleX = cx - 40;
+  const rightCircleX = cx + 40;
+
+  const circleY = zigBottomBigY;
+
+  let activeX;
+  let activeY;
+  let staticX;
+  let staticY;
+
+  if (leftActive) {
+
+    activeX = mouse.x;
+    activeY = mouse.y;
+
+    staticX = rightCircleX;
+    staticY = circleY;
+
+  } else {
+
+    activeX = mouse.x;
+    activeY = mouse.y;
+
+    staticX = leftCircleX;
+    staticY = circleY;
+  }
+
+  const panelX =
+    leftActive ? cx + 260 : cx - 530;
+
+  const panelY =
+    cy + 120;
+
+  updateTypingWithSound(lightPulsePanel);
+
+  ctx.save();
+
+  // línea al panel
+  ctx.beginPath();
+  ctx.moveTo(activeX, activeY);
+  ctx.lineTo(panelX, panelY + 20);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.9)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // cursor
+  ctx.strokeStyle = "white";
+  ctx.strokeRect(
+    activeX - 10,
+    activeY - 10,
+    20,
+    20
+  );
+
+  // texto cursor
+  ctx.font = "13px SpaceGrotesk";
+  ctx.fillStyle = "white";
+  ctx.textAlign = "left";
+
+  ctx.fillText(
+    "pulsos de luz",
+    activeX,
+    activeY - 20
+  );
+
+  // círculo opuesto
+  ctx.strokeRect(
+    staticX - 10,
+    staticY - 10,
+    20,
+    20
+  );
+
+  ctx.beginPath();
+  ctx.moveTo(activeX, activeY);
+  ctx.lineTo(staticX, staticY);
+
+  ctx.strokeStyle =
+    "rgba(255,255,255,0.6)";
+  ctx.stroke();
+
+  ctx.fillText(
+    "pulsos de luz",
+    staticX,
+    staticY - 20
+  );
+
+  // panel
+  ctx.fillStyle =
+    "rgba(0,0,0,0.9)";
+
+  ctx.fillRect(
+    panelX,
+    panelY,
+    lightPulsePanel.width,
+    lightPulsePanel.height
+  );
+
+  ctx.strokeStyle =
+    "rgba(255,255,255,0.95)";
+
+  ctx.strokeRect(
+    panelX,
+    panelY,
+    lightPulsePanel.width,
+    lightPulsePanel.height
+  );
+
+  ctx.strokeRect(
+    panelX - 10,
+    panelY + 10,
+    20,
+    20
+  );
+
+  // texto panel
+  ctx.font = "15px SpaceGrotesk";
+  ctx.fillStyle = "white";
+  ctx.textBaseline = "top";
+  ctx.shadowBlur = 20;
+  ctx.shadowColor = "white";
+
+  const lines =
+    lightPulsePanel.typed.split("\n");
+
+  for (let i = 0; i < lines.length; i++) {
+
+    ctx.fillText(
+      lines[i],
+      panelX + 18,
+      panelY + 18 + i * 18
+    );
+  }
+
+  ctx.restore();
+}
 
 const pentagonPanel = {
   visible: false,
@@ -343,6 +574,34 @@ let typing = {
 };
 
 let signalLabels = [];
+
+function playTypeClick() {
+
+  if (!audioCtx) {
+    audioCtx = new AudioContext();
+  }
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = "square";
+  osc.frequency.value = 1800;
+
+  gain.gain.value = 0.01;
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start();
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    audioCtx.currentTime + 0.03
+  );
+
+  osc.stop(audioCtx.currentTime + 0.03);
+}
+
 
 ///PANEL DE MATERIALES///
 function drawMaterialPanel() {
@@ -880,6 +1139,23 @@ function drawZigomorfaScene(time) {
 
   /// LUCES EN CÍRCULOS GRANDES INFERIORES ///
   const lowerBigY = cy + zigOffsetY + bottomOffsetY + 45;
+  zigBottomBigY = lowerBigY;
+
+  // DETECCIÓN HOVER LATERAL
+  const leftCenterX = cx - 40;
+  const rightCenterX = cx + 40;
+
+  hoverBottomBigLeft =
+    mouse.x > leftCenterX - 260 &&
+    mouse.x < leftCenterX - 80 &&
+    mouse.y > lowerBigY - 80 &&
+    mouse.y < lowerBigY + 80;
+
+  hoverBottomBigRight =
+    mouse.x > rightCenterX + 80 &&
+    mouse.x < rightCenterX + 260 &&
+    mouse.y > lowerBigY - 80 &&
+    mouse.y < lowerBigY + 80;
 
   // CÍRCULO IZQUIERDO //
   // baja por izquierda
@@ -1006,11 +1282,7 @@ function drawZigRomboInfoPanel() {
   zigRomboInfoPanel.y = panelY;
 
   // typing
-  if (zigRomboInfoPanel.progress < zigRomboInfoPanel.text.length) {
-    zigRomboInfoPanel.progress += zigRomboInfoPanel.speed;
-    zigRomboInfoPanel.typed =
-      zigRomboInfoPanel.text.substring(0, Math.floor(zigRomboInfoPanel.progress));
-  }
+  updateTypingWithSound(zigRomboInfoPanel);
 
   ctx.save();
 
@@ -1101,7 +1373,7 @@ function drawZigRomboInfoPanel() {
   ctx.restore();
 }
 
-///PANEL INFO ZOGOMORFA///
+///PANEL INFO ZIGOMORFA///
 function drawZigConnectionInterface() {
   if (!hoverZigSmallLeft && !hoverZigSmallRight) {
     zigConnectionPanel.progress = 0;
@@ -1140,10 +1412,7 @@ function drawZigConnectionInterface() {
   const panelY = cy + 100;
 
   // TYPING //
-  if (zigConnectionPanel.progress < zigConnectionPanel.text.length) {
-    zigConnectionPanel.progress += zigConnectionPanel.speed;
-    zigConnectionPanel.typed = zigConnectionPanel.text.substring(0, Math.floor(zigConnectionPanel.progress));
-  }
+  updateTypingWithSound(zigConnectionPanel);
 
   ctx.save();
 
@@ -1443,13 +1712,41 @@ function drawPhyllotaxisScene(time) {
   // 4 ROMBOS (CORRECTO)
   // =========================
 
-  const drawAt = (x, y, rot = 0, scaleX = 1, scaleY = 1, reverseGlow = false) => {
+  let hoveredNode = null;
+  let romboIndex = 0;
+  const drawAt = (
+    x,
+    y,
+    rot = 0,
+    scaleX = 1,
+    scaleY = 1,
+    reverseGlow = false
+  ) => {
+
+    const d = Math.hypot(
+      mouse.x - x,
+      mouse.y - y
+    );
+
+    if (d < 40) {
+
+      hoveredNode = {
+        x,
+        y,
+        info: phyllotaxisNodes[
+          romboIndex % phyllotaxisNodes.length
+        ]
+      };
+    }
+
+    romboIndex++;
+
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rot);
     ctx.scale(scaleX, scaleY);
 
-    drawSingleRombo(time, reverseGlow);
+    drawSingleRombo(reverseGlow);
 
     ctx.restore();
   };
@@ -1492,25 +1789,6 @@ function drawPhyllotaxisScene(time) {
         trailSegments: 120
       }
     );
-
-    if (
-      audioCtx &&
-      nodeStep !== lastNodeTrigger
-    ) {
-
-      lastNodeTrigger = nodeStep;
-
-      const note =
-        harpNotes[
-          nodeStep % harpNotes.length
-        ];
-
-      for (let i = 0; i < harpNotes.length; i++) {
-        setTimeout(() => {
-          playHarpNote(harpNotes[i]);
-        }, i * 35);
-      }
-    }
 
     // semicírculo derecho
     drawPulseArcLight(
@@ -1679,6 +1957,41 @@ function drawPhyllotaxisScene(time) {
 
   /////cuadrado brillante/////
   const squareSize = 339;
+  //Para detectar el marco///
+  const halfSquare = squareSize * 0.5;
+  // coordenadas del ratón relativas al centro
+  const localX = mouse.x - cx;
+  const localY = mouse.y - cy;
+
+  const borderTolerance = 20;
+
+  // dentro de la caja exterior
+  const insideOuter =
+    Math.abs(localX) <= halfSquare + borderTolerance &&
+    Math.abs(localY) <= halfSquare + borderTolerance;
+
+  // fuera de la caja interior
+  const insideInner =
+    Math.abs(localX) < halfSquare - borderTolerance &&
+    Math.abs(localY) < halfSquare - borderTolerance;
+
+  const hoverSquareFrame =
+    insideOuter && !insideInner;
+
+  if (hoverSquareFrame) {
+    ctx.save();
+    ctx.strokeStyle = "lime";
+    ctx.lineWidth = 4;
+
+    ctx.strokeRect(
+      cx - halfSquare,
+      cy - halfSquare,
+      squareSize,
+      squareSize
+    );
+
+    ctx.restore();
+  }
   // pulso principal
   const pulse = 0.5 + 0.5 * Math.sin(time * 2.5);
   // refuerzo del brillo (más “energía” en picos)
@@ -1732,59 +2045,265 @@ function drawPhyllotaxisScene(time) {
   ctx.shadowBlur = 40;
   ctx.shadowColor = "rgb(255, 0, 102)";
   ctx.fill();
-}
 
-function playHarpNote(freq) {
+  //para el texto//
+  if (hoveredNode) {
 
-  if (!audioCtx) return;
+    const panelX = hoveredNode.x + 120;
+    const panelY = hoveredNode.y - 80;
 
-  const now = audioCtx.currentTime;
+  // línea rombo -> cursor -> panel
+  ctx.beginPath();
 
-  const gain = audioCtx.createGain();
+  ctx.moveTo(hoveredNode.x, hoveredNode.y);
 
-  // cuerda principal
-  const osc1 = audioCtx.createOscillator();
-  osc1.type = "triangle";
-  osc1.frequency.value = freq;
-
-  // armónico 1
-  const osc2 = audioCtx.createOscillator();
-  osc2.type = "sine";
-  osc2.frequency.value = freq * 2;
-
-  // armónico 2
-  const osc3 = audioCtx.createOscillator();
-  osc3.type = "sine";
-  osc3.frequency.value = freq * 3;
-
-  gain.gain.setValueAtTime(0.0001, now);
-
-  // ataque rápido (golpe de cuerda)
-  gain.gain.exponentialRampToValueAtTime(
-    0.15,
-    now + 0.005
+  ctx.lineTo(
+    mouse.x,
+    mouse.y
   );
 
-  // caída larga
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + 2.5
+  ctx.lineTo(
+    panelX,
+    panelY + 50
   );
 
-  osc1.connect(gain);
-  osc2.connect(gain);
-  osc3.connect(gain);
+  ctx.strokeStyle = "rgba(255,255,255,0.6)";
+  ctx.lineWidth = 1;
 
-  gain.connect(audioCtx.destination);
+  ctx.stroke();
 
-  osc1.start(now);
-  osc2.start(now);
-  osc3.start(now);
+  // cursor cuadrado
+  ctx.strokeRect(
+    mouse.x - 6,
+    mouse.y - 6,
+    12,
+    12
+  );
+  ctx.beginPath();
+  ctx.arc(
+    mouse.x,
+    mouse.y,
+    2,
+    0,
+    Math.PI * 2
+  );
+  ctx.fill();
 
-  osc1.stop(now + 2.5);
-  osc2.stop(now + 2.5);
-  osc3.stop(now + 2.5);
+  // coordenadas
+  ctx.font = "15px SpaceGrotesk";
+  ctx.fillStyle = "white";
+  const rpmPulse =
+    (Math.sin(time * 1.2) + 1) * 0.5;
+
+  const rpm =
+    Math.round(
+      5400 + rpmPulse * (7200 - 5400)
+    );
+  ctx.fillText(
+    `${rpm.toLocaleString("es-ES")} rpm`,
+    mouse.x + 10,
+    mouse.y - 10
+  );
+
+
+  // marco
+  ctx.strokeRect(
+    panelX,
+    panelY,
+    280,
+    120
+  );
+
+  // título
+  ctx.font = "15px SpaceGrotesk";
+  ctx.fillText(
+    hoveredNode.info.title,
+    panelX + 15,
+    panelY + 25
+  );
+
+  // texto
+  const chars =
+    Math.floor(time * 30) %
+    (hoveredNode.info.text.length + 1);
+
+  ctx.font = "15px SpaceGrotesk";
+  //texto del marco///
+  const visibleText =
+    hoveredNode.info.text.slice(0, chars);
+
+  const lines =
+    visibleText.split("\n");
+
+  ctx.font = "15px SpaceGrotesk";
+  ctx.fillStyle = "white";
+
+  lines.forEach((line, i) => {
+
+    ctx.fillText(
+      line,
+      panelX + 15,
+      panelY + 55 + i * 22
+    );
+
+  });
 }
+if (hoverSquareFrame) {
+
+  const panelX = w - 420;
+  const panelY = 80;
+
+  // =====================
+  // DATOS DINÁMICOS
+  // =====================
+
+  const tLow =
+    (1 - Math.cos(time * 0.9)) * 0.5;
+
+  const wattsLow =
+    0.5 + (3 - 0.5) * tLow;
+
+  const tHigh =
+    (1 - Math.cos(time * 1.2)) * 0.5;
+
+  const wattsHigh =
+    3 + (15 - 3) * tHigh;
+
+  ctx.save();
+
+  // =====================
+  // LÍNEA
+  // =====================
+
+  ctx.beginPath();
+
+  ctx.moveTo(
+    mouse.x,
+    mouse.y
+  );
+
+  ctx.lineTo(
+    panelX,
+    panelY + 20
+  );
+
+  ctx.strokeStyle =
+    "rgba(255,255,255,0.7)";
+
+  ctx.lineWidth = 1;
+
+  ctx.stroke();
+
+  // =====================
+  // CURSOR
+  // =====================
+
+  ctx.strokeStyle = "white";
+
+  ctx.strokeRect(
+    mouse.x - 8,
+    mouse.y - 8,
+    16,
+    16
+  );
+
+  // =====================
+  // CUADRADO PANEL
+  // =====================
+
+  ctx.strokeRect(
+    panelX - 10,
+    panelY + 10,
+    20,
+    20
+  );
+
+  // =====================
+  // DATOS SOBRE CURSOR
+  // =====================
+
+  ctx.font = "13px SpaceGrotesk";
+  ctx.fillStyle = "white";
+
+  ctx.fillText(
+    `${wattsHigh.toFixed(1)} W`,
+    mouse.x + 14,
+    mouse.y - 26
+  );
+
+  ctx.fillText(
+    `${wattsLow.toFixed(1)} W`,
+    mouse.x + 14,
+    mouse.y - 10
+  );
+
+  // =====================
+  // PANEL
+  // =====================
+
+  ctx.fillStyle = "rgba(0,0,0,0.92)";
+
+  ctx.fillRect(
+    panelX,
+    panelY,
+    340,
+    140
+  );
+
+  ctx.strokeStyle = "white";
+
+  ctx.strokeRect(
+    panelX,
+    panelY,
+    340,
+    140
+  );
+
+  // =====================
+  // TÍTULO
+  // =====================
+
+  ctx.font = "15px SpaceGrotesk";
+  ctx.fillStyle = "white";
+
+  ctx.fillText(
+    squareFrameInfo.title,
+    panelX + 20,
+    panelY + 25
+  );
+
+  // =====================
+  // TEXTO
+  // =====================
+
+  // TEXTO TIPO WRITER
+  const chars =
+    Math.floor(time * 30) %
+    (squareFrameInfo.text.length + 1);
+
+  const visibleText =
+    squareFrameInfo.text.slice(0, chars);
+
+  const lines =
+    visibleText.split("\n");
+
+  ctx.font = "15px SpaceGrotesk";
+  ctx.fillStyle = "white";
+
+  lines.forEach((line, i) => {
+
+    ctx.fillText(
+      line,
+      panelX + 20,
+      panelY + 55 + i * 20
+    );
+
+  });
+
+  ctx.restore();
+}
+}
+
 
 function drawDiamondPath(ctx, top, right, bottom, left, bulge) {
 
@@ -3038,10 +3557,388 @@ function drawFractal(x, y, scale = 1, rotation = 0) {
     time
   );
   ctx.stroke();
+  ctx.restore();
+  // =====================
+  // CÍRCULO INTERACTIVO DERECHO
+  // =====================
+  ctx.save();
+
+  const circle = {
+    x: w - 600,
+    y: h * 0.4,
+    r: 150
+  };
+
+
+  // =====================
+  // HOVER INDEXACIÓN
+  // =====================
+
+  const dx = mouse.x - circle.x;
+  const dy = mouse.y - circle.y;
+
+  const hoverIndexacion =
+    dx * dx + dy * dy <
+    circle.r * circle.r;
+  if (hoverIndexacion) {
+
+    const panelW = 380;
+    const panelH = 220;
+
+    const panelX = w - 380;
+    const panelY = 120;
+    
+
+    // -------------------
+    // valores animados
+    // -------------------
+
+    const energyPhase =
+      (Math.sin(time * 1.4) + 1) * 0.5;
+
+    const wh =
+      0.01 + energyPhase * (0.20 - 0.01);
+
+    const power =
+      200 + energyPhase * (800 - 200);
+
+    // -------------------
+    // linea
+    // -------------------
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      mouse.x,
+      mouse.y
+    );
+
+    ctx.lineTo(
+      panelX,
+      panelY + panelH * 0.5
+    );
+
+    ctx.strokeStyle =
+      "rgba(255,255,255,0.7)";
+
+    ctx.lineWidth = 1;
+
+    ctx.stroke();
+
+    // -------------------
+    // cursor cuadrado
+    // -------------------
+
+    ctx.strokeStyle = "#fff";
+
+    ctx.strokeRect(
+      mouse.x - 8,
+      mouse.y - 8,
+      16,
+      16
+    );
+
+    ctx.font = "14px SpaceGrotesk";
+    ctx.fillStyle = "#fff";
+
+    ctx.fillText(
+      "INDEXACIÓN",
+      mouse.x - 38,
+      mouse.y - 18
+    );
+
+    // -------------------
+    // panel
+    // -------------------
+
+    ctx.fillStyle =
+      "rgba(0,0,0,0.92)";
+
+    ctx.fillRect(
+      panelX,
+      panelY,
+      panelW,
+      panelH
+    );
+
+    ctx.strokeStyle = "#fff";
+
+    ctx.strokeRect(
+      panelX,
+      panelY,
+      panelW,
+      panelH
+    );
+
+    // -------------------
+    // esquinas energéticas
+    // -------------------
+    
+    ctx.font = "13px SpaceGrotesk";
+    ctx.fillStyle = "#fff";
+
+    // superior izquierda
+    ctx.fillText(
+      `${wh.toFixed(2)}Wh`,
+      panelX + 10,
+      panelY - 10
+    );
+
+    // superior derecha
+    ctx.fillText(
+      `${power.toFixed(0)}W`,
+      panelX + panelW - 70,
+      panelY - 10
+    );
+
+    // inferior izquierda
+    ctx.fillText(
+      `${wh.toFixed(2)}Wh`,
+      panelX + 10,
+      panelY + panelH + 20
+    );
+
+    // inferior derecha
+    ctx.fillText(
+      `${power.toFixed(0)}W`,
+      panelX + panelW - 70,
+      panelY + panelH + 20
+    );
+
+
+    // -------------------
+    // efecto escritura
+    // -------------------
+
+    const indexText = [
+      "Se registra información como:",
+      "- ID archivo",
+      "- fecha",
+      "- usuario",
+      "- tamaño",
+      "- ubicación física",
+      "- tipo MIME",
+      "- checksum",
+      "Todo esto se guarda en bases de datos distribuidas."
+    ].join("\n");
+
+    if (!wasHoverIndexacion) {
+      hoverIndexacionStart = performance.now();
+      wasHoverIndexacion = true;
+    }
+
+    const elapsed =
+      (performance.now() - hoverIndexacionStart) / 1000;
+
+    const chars = Math.min(
+      indexText.length,
+      Math.floor(elapsed * 35)
+    );
+
+    const visible =
+      indexText.slice(0, chars);
+
+    const lines =
+      visible.split("\n");
+
+    ctx.font = "14px SpaceGrotesk";
+
+    lines.forEach((line, i) => {
+
+      ctx.fillText(
+        line,
+        panelX + 20,
+        panelY + 40 + i * 20
+      );
+
+    });
+    ctx.restore();
+
+  }
+
+  // =====================
+  // CÍRCULO INTERACTIVO IZQUIERDO
+  // =====================
+
+  const circleLeft = {
+    x: 600,
+    y: h * 0.4,
+    r: 150
+  };
+
+  // =====================
+  // HOVER
+  // =====================
+
+  const dxLeft = mouse.x - circleLeft.x;
+  const dyLeft = mouse.y - circleLeft.y;
+
+  const hoverLeft =
+    dxLeft * dxLeft + dyLeft * dyLeft <
+    circleLeft.r * circleLeft.r;
+
+  if (hoverLeft) {
+
+    const panelW = 380;
+    const panelH = 220;
+
+    const panelX = 300;
+    const panelY = 600;
+
+    // -------------------
+    // valores animados
+    // -------------------
+
+    const energyPhase =
+      (Math.sin(time * 1.4) + 1) * 0.5;
+
+    const wh =
+      0.01 + energyPhase * (0.02 - 0.01);
+
+    const power =
+      200 + energyPhase * (600 - 200);
+
+    // -------------------
+    // línea
+    // -------------------
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      mouse.x,
+      mouse.y
+    );
+
+    ctx.lineTo(
+      panelX + panelW,
+      panelY + panelH * 0.5
+    );
+
+    ctx.strokeStyle =
+      "rgba(255,255,255,0.7)";
+
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // -------------------
+    // cursor cuadrado
+    // -------------------
+
+    ctx.strokeStyle = "#fff";
+
+    ctx.strokeRect(
+      mouse.x - 8,
+      mouse.y - 8,
+      16,
+      16
+    );
+
+    ctx.font = "14px SpaceGrotesk";
+    ctx.fillStyle = "#fff";
+
+    ctx.fillText(
+      "REPLICACIÓN",
+      mouse.x - 50,
+      mouse.y - 18
+    );
+
+    // -------------------
+    // panel
+    // -------------------
+
+    ctx.fillStyle =
+      "rgba(0,0,0,0.92)";
+
+    ctx.fillRect(
+      panelX,
+      panelY,
+      panelW,
+      panelH
+    );
+
+    ctx.strokeStyle = "#fff";
+
+    ctx.strokeRect(
+      panelX,
+      panelY,
+      panelW,
+      panelH
+    );
+
+    // -------------------
+    // esquinas energéticas
+    // -------------------
+
+    ctx.font = "13px SpaceGrotesk";
+    ctx.fillStyle = "#fff";
+
+    ctx.fillText(
+      `${wh.toFixed(2)}Wh`,
+      panelX + 10,
+      panelY - 10
+    );
+
+    ctx.fillText(
+      `${power.toFixed(0)}W`,
+      panelX + panelW - 70,
+      panelY - 10
+    );
+
+    ctx.fillText(
+      `${wh.toFixed(2)}Wh`,
+      panelX + 10,
+     panelY + panelH + 20
+    );
+
+    ctx.fillText(
+      `${power.toFixed(0)}W`,
+      panelX + panelW - 70,
+      panelY + panelH + 20
+    );
+
+    // -------------------
+    // efecto escritura
+    // -------------------
+
+    const processText = [
+      "Los datos se replican:",
+      "- copia 1 creada",
+      "- copia 2 creada",
+      "- copia 3 creada",
+      "- distribución entre nodos",
+      "- verificación checksum",
+      "- preparación para búsqueda",
+      "La información queda protegida ante fallos."
+    ].join("\n");
+
+    const chars =
+      Math.min(
+        processText.length,
+        Math.floor(time * 35)
+      );
+
+    const visible =
+      processText.slice(0, chars);
+
+    const lines =
+      visible.split("\n");
+
+    ctx.font = "14px SpaceGrotesk";
+
+    lines.forEach((line, i) => {
+
+      ctx.fillText(
+        line,
+        panelX + 20,
+        panelY + 40 + i * 20
+      );
+
+    });
+
+  }
 
   ctx.restore();
 }
-
 function glowLine(x1, y1, x2, y2, phase, time){
 
   const pulse =
@@ -3064,7 +3961,7 @@ function glowLine(x1, y1, x2, y2, phase, time){
     2 + pulse * 4;
 
   ctx.shadowBlur =
-    20 + pulse * 20;
+    30 + pulse * 30;
 
   ctx.shadowColor =
     "#ff009d";
@@ -3294,15 +4191,22 @@ function startTyping(text) {
 function drawTyping() {
   if (!typing.active) return;
 
+  const oldChar =
+    Math.floor(typing.progress);
+
   if (typing.progress < typing.text.length) {
     typing.progress += typing.speed;
   }
 
+  const newChar =
+    Math.floor(typing.progress);
+
+  if (newChar > oldChar) {
+    playTypeClick();   // ← AQUÍ
+  }
+
   const visibleText =
-    typing.text.substring(
-      0,
-      Math.floor(typing.progress)
-    );
+    typing.text.substring(0, newChar);
 
   ctx.save();
 
@@ -3985,13 +4889,7 @@ function drawInfoPanel() {
   infoPanel.y = 40;
 
   // typing
-  if (infoPanel.progress < infoPanel.text.length) {
-    infoPanel.progress += infoPanel.speed;
-    infoPanel.typed = infoPanel.text.substring(
-      0,
-      Math.floor(infoPanel.progress)
-    );
-  }
+  updateTypingWithSound(infoPanel);
 
   const x = infoPanel.x;
   const y = infoPanel.y;
@@ -4062,13 +4960,8 @@ function drawPentagonPanel() {
   const panelY = h - pentagonPanel.height - 70;
 
   // typing progresivo
-  if (
-    pentagonPanel.progress <
-    pentagonPanel.text.length
-  ) {
-    pentagonPanel.progress += pentagonPanel.speed;
-    pentagonPanel.typed = pentagonPanel.text.substring(0, Math.floor(pentagonPanel.progress));
-  }
+  updateTypingWithSound(pentagonPanel);
+
 
   ctx.save();
 
@@ -4566,6 +5459,7 @@ function draw() {
   updateTypingPosition();
   drawTyping();
   drawZigRomboInfoPanel();
+  drawLightPulseInterface();
 }
 
 let time = 0;
